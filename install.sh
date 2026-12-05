@@ -48,9 +48,11 @@ fi
 
 # Install the agent CLIs declared in mise/config.toml (stowed to
 # ~/.config/mise/config.toml above). Their npm backends need node/npm.
+# Run from $HOME so mise reads the trusted global config instead of treating
+# this repo's stowed mise/config.toml as an untrusted project config.
 mise_bin=$(command -v mise 2>/dev/null || true)
 [ -n "$mise_bin" ] || mise_bin="$HOME/.local/bin/mise"
-if [ -x "$mise_bin" ] && ! "$mise_bin" install; then
+if [ -x "$mise_bin" ] && ! (cd "$HOME" && "$mise_bin" install); then
   echo "warning: could not install mise tools; later run: mise install"
 fi
 

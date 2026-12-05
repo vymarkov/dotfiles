@@ -5,4 +5,4 @@
 "npm:@anthropic-ai/claude-code" = { version = "latest", allow_builds = ["@anthropic-ai/claude-code"] }
 "npm:@openai/codex" = "latest"
 "npm:opencode-ai" = { version = "latest", allow_builds = ["opencode-ai"] }
-"cursor-cli" = "latest"
+"cursor-cli" = "2026.12.04-3564be9"
