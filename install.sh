@@ -46,6 +46,14 @@ if ! command -v mise >/dev/null 2>&1 && [ ! -x "$HOME/.local/bin/mise" ]; then
   fi
 fi
 
+# Install the agent CLIs declared in mise/config.toml (stowed to
+# ~/.config/mise/config.toml above). Their npm backends need node/npm.
+mise_bin=$(command -v mise 2>/dev/null || true)
+[ -n "$mise_bin" ] || mise_bin="$HOME/.local/bin/mise"
+if [ -x "$mise_bin" ] && ! "$mise_bin" install; then
+  echo "warning: could not install mise tools; later run: mise install"
+fi
+
 ./setup_zshrc.sh
 ./setup_auto_completions.sh
 ./setup_ai_agents.sh
