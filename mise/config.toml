@@ -1,0 +1,8 @@
+[tools]
+# Agent CLIs, installed by `mise install` (run from install.sh).
+# npm lifecycle scripts are disabled by default; Claude Code and OpenCode need
+# their postinstall step to fetch the native binary, so allowlist just those.
+"npm:@anthropic-ai/claude-code" = { version = "latest", allow_builds = ["@anthropic-ai/claude-code"] }
+"npm:@openai/codex" = "latest"
+"npm:opencode-ai" = { version = "latest", allow_builds = ["opencode-ai"] }
+"cursor-cli" = "2026.12.04-3564be9"
