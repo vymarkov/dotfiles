@@ -24,8 +24,9 @@ without a lease and say it is outside the pool. Workspaces DevPod cannot load
 
 ## The script
 
-All lease changes go through the script, never by editing the JSON. It needs
-`bash`, `jq`, `flock`, `devpod`, and `gh` for `check`.
+All lease changes go through the script, never by editing the JSON. Run it on
+the host, never inside a sandbox (`devpod ssh`): the lease file lives on the
+host. It needs `bash`, `jq`, `flock`, `devpod`, and `gh` for `check`.
 
 ```bash
 lease="bash $HOME/.agents/skills/devpod-lease/scripts/devpod-lease.sh"
@@ -46,8 +47,8 @@ the ticket repo's pool.
   id by itself. Your `--link` is your thread `link` from `t3_thread_read`.
 - **Anywhere else:** your holder id is `<agent>:<owner/name>#<N>`, for example
   `cursor:vymarkov/k8s-homelab#150` or `opencode:vymarkov/dotfiles#31`. Pass
-  `--holder <id>` on every `claim`, `pr` and `release`. Your `--link` is the
-  branch name you work on.
+  `--holder <id>` on every `claim`, `pr` and release of your own lease
+  (`release --force` needs none). Your `--link` is the branch name you work on.
 
 ## Finished-lease check
 
@@ -81,6 +82,8 @@ Do these before any `devpod up`, `devpod ssh`, branch or code change.
    take over a named lease. Do not create, reuse or take over a workspace
    until the user picks one.
 6. Say in your first message which workspace you claimed.
+7. The workspace may still hold the previous session's branch. Start your
+   work on a new branch from the repo's default branch.
 
 While working, run `$lease pr <ws> <url>` right after you open each PR.
 
