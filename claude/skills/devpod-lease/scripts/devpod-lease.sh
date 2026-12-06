@@ -1,33 +1,47 @@
 #!/usr/bin/env bash
-# Lease registry for DevPod workspaces shared by parallel agent threads.
+# Lease registry for DevPod sandbox workspaces shared by parallel agent threads.
 #
-#   devpod-lease.sh status
-#   devpod-lease.sh claim   <workspace> --ticket <ref> [--link <thread link>] [--thread <id>]
+#   devpod-lease.sh status  [--repo <owner/name>]
+#   devpod-lease.sh claim   <workspace> --ticket <owner/name#N> [--link <thread link>] [--thread <id>]
 #   devpod-lease.sh release <workspace> [--thread <id>] [--force]
 #
+# A repo's pool is every workspace DevPod can load whose id contains "-sandbox-"
+# and whose git source is that repo. --repo takes owner/name or a clone URL.
 # --thread defaults to $T3CODE_THREAD_ID. Leases live in one JSON file guarded by
 # flock, so two threads claiming at once cannot both win.
 #
 # Env overrides (mainly for tests):
 #   DEVPOD_LEASES_FILE   lease file (default ~/.devpod/leases.json)
-#   DEVPOD_LEASE_POOL    ERE that workspace ids must match (default ^homelab-sandbox-)
+#   DEVPOD_LEASE_POOL    ERE that pool workspace ids must match (default -sandbox-)
 #   DEVPOD_BIN           devpod binary (default devpod)
 #
-# Exit codes: 0 ok, 1 usage/runtime error, 2 workspace not in pool, 3 held by another thread.
+# Exit codes: 0 ok, 1 usage/runtime error, 2 workspace not in any pool, 3 held by another thread.
 set -euo pipefail
 
 leases=${DEVPOD_LEASES_FILE:-$HOME/.devpod/leases.json}
-pool_re=${DEVPOD_LEASE_POOL:-^homelab-sandbox-}
+pool_re=${DEVPOD_LEASE_POOL:--sandbox-}
 devpod=${DEVPOD_BIN:-devpod}
 
 die() { echo "devpod-lease: $1" >&2; exit "${2:-1}"; }
 
-usage() { sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 1; }
+usage() { sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 1; }
 
-# Workspace ids DevPod can load that match the pool pattern. Workspaces whose
-# config is broken are skipped by `devpod list` itself.
+# owner/name, lowercase, from owner/name or any https/ssh clone URL.
+norm_jq='ascii_downcase | sub("^(https?://|ssh://)?([^@/]+@)?[^/:]+[/:]"; "") | sub("/+$"; "") | sub("\\.git$"; "")'
+norm() {
+  case $1 in
+    */*/*|*:*) jq -rn --arg r "$1" "\$r | $norm_jq" ;;
+    *) printf '%s\n' "$1" | tr '[:upper:]' '[:lower:]' ;;
+  esac
+}
+
+# "<id>\t<owner/name>" for every pool workspace, optionally only for one repo.
+# Workspaces whose config is broken are skipped by `devpod list` itself.
 pool() {
-  "$devpod" list --output json 2>/dev/null | jq -r '.[].id' | grep -E "$pool_re" || true
+  "$devpod" list --output json 2>/dev/null | jq -r --arg re "$pool_re" --arg repo "${1:-}" "
+    .[] | select(.id | test(\$re)) | select(.source.gitRepository != null)
+    | [.id, (.source.gitRepository | $norm_jq)]
+    | select(\$repo == \"\" or .[1] == \$repo) | @tsv"
 }
 
 with_lock() {
@@ -46,34 +60,44 @@ save() { # $1 = jq filter applied to the lease file, rest = jq args
 }
 
 cmd_status() {
-  local ws
+  local repo=$1 ws r all
+  all=$(pool | cut -f1 | jq -R . | jq -s .)
   {
-    printf 'WORKSPACE\tSTATE\tTHREAD\tTICKET\tSINCE\tLINK\n'
-    for ws in $(pool); do
-      jq -r --arg ws "$ws" '
-        if has($ws) then .[$ws] | [$ws, "leased", .thread, .ticket, .claimedAt, (.link // "-")]
-        else [$ws, "free", "-", "-", "-", "-"] end | @tsv' "$leases"
-    done
+    printf 'WORKSPACE\tREPO\tSTATE\tTHREAD\tTICKET\tSINCE\tLINK\n'
+    while IFS=$'\t' read -r ws r; do
+      [ -n "$ws" ] || continue
+      jq -r --arg ws "$ws" --arg r "$r" '
+        if has($ws) then .[$ws] | [$ws, $r, "leased", .thread, .ticket, .claimedAt, (.link // "-")]
+        else [$ws, $r, "free", "-", "-", "-", "-"] end | @tsv' "$leases"
+    done < <(pool "$repo")
     # Leases on workspaces DevPod no longer lists (deleted or broken).
-    jq -r --argjson live "$(pool | jq -R . | jq -s .)" '
+    jq -r --argjson live "$all" --arg repo "$repo" '
       to_entries[] | select(.key as $k | $live | index($k) | not)
-      | [.key, "orphaned", .value.thread, .value.ticket, .value.claimedAt, (.value.link // "-")] | @tsv' "$leases"
+      | select($repo == "" or .value.repo == $repo)
+      | [.key, (.value.repo // "-"), "orphaned", .value.thread, .value.ticket, .value.claimedAt, (.value.link // "-")]
+      | @tsv' "$leases"
   } | column -t -s $'\t'
 }
 
 cmd_claim() {
-  local ws=$1 thread=$2 ticket=$3 link=$4 holder
-  pool | grep -qxF "$ws" || die "$ws is not a pool workspace (pattern $pool_re)" 2
+  local ws=$1 thread=$2 ticket=$3 link=$4 repo holder
+  repo=$(pool | awk -F'\t' -v ws="$ws" '$1 == ws { print $2 }')
+  [ -n "$repo" ] || die "$ws is not a pool workspace (id must match $pool_re and have a git source)" 2
+  case $ticket in
+    */*#*) [ "$(norm "${ticket%%#*}")" = "$repo" ] ||
+             die "$ws serves $repo, not the ticket's repo ${ticket%%#*}" 2 ;;
+    *) die "--ticket must be owner/name#N" ;;
+  esac
   holder=$(jq -r --arg ws "$ws" '.[$ws].thread // empty' "$leases")
   if [ -n "$holder" ] && [ "$holder" != "$thread" ]; then
     die "$ws is held by thread $holder ($(jq -r --arg ws "$ws" '.[$ws].link // "-"' "$leases"))" 3
   fi
   # Re-claiming by the same thread keeps the original claimedAt and link.
   save '.[$ws] = ((.[$ws] // {claimedAt: (now | todate)})
-         + {thread: $t, ticket: $k}
+         + {thread: $t, ticket: $k, repo: $r}
          + (if $l == "" then {} else {link: $l} end))' \
-    --arg ws "$ws" --arg t "$thread" --arg k "$ticket" --arg l "$link"
-  echo "claimed $ws for thread $thread ($ticket)"
+    --arg ws "$ws" --arg t "$thread" --arg k "$ticket" --arg l "$link" --arg r "$repo"
+  echo "claimed $ws ($repo) for thread $thread ($ticket)"
 }
 
 cmd_release() {
@@ -94,12 +118,14 @@ command -v flock >/dev/null || die "flock is required"
 sub=$1
 shift
 ws=""
+repo=""
 thread=${T3CODE_THREAD_ID:-}
 ticket=""
 link=""
 force=0
 while [ $# -gt 0 ]; do
   case $1 in
+    --repo) repo=$(norm "${2:?}"); shift 2 ;;
     --thread) thread=${2:?}; shift 2 ;;
     --ticket) ticket=${2:?}; shift 2 ;;
     --link) link=${2:?}; shift 2 ;;
@@ -110,7 +136,7 @@ while [ $# -gt 0 ]; do
 done
 
 case $sub in
-  status) with_lock cmd_status ;;
+  status) with_lock cmd_status "$repo" ;;
   claim)
     [ -n "$ws" ] && [ -n "$ticket" ] || usage
     [ -n "$thread" ] || die "no thread id: set T3CODE_THREAD_ID or pass --thread"
