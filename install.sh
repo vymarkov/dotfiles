@@ -10,6 +10,13 @@ ln -sfn "$(pwd)/cursor/cli-config.json" "$HOME/.cursor/cli-config.json"
 mkdir -p "$HOME/.claude"
 ln -sfn "$(pwd)/claude/settings.json" "$HOME/.claude/settings.json"
 
+# Skills authored in this repo (third-party ones come from skills-lock.json).
+mkdir -p "$HOME/.claude/skills"
+for skill_dir in "$(pwd)"/claude/skills/*/; do
+  [ -d "$skill_dir" ] || continue
+  ln -sfn "${skill_dir%/}" "$HOME/.claude/skills/$(basename "$skill_dir")"
+done
+
 # Oh My Zsh. The directory alone is not proof of an install: this script and
 # setup_auto_completions.sh both create it to hold custom/ and completions/,
 # so test for the framework entrypoint instead.
