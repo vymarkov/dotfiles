@@ -136,6 +136,7 @@
     "ste80-humanizer": {
       "source": "Dodaios/ste80-humanizer",
       "sourceType": "github",
+      "ref": "dc94757522792c4af70371a81a01465a6079ec28",
       "skillPath": "SKILL.md",
       "computedHash": "0006bdd357980414a51a2299f12b6dd01ec57bccdad45116e9caf434763f8108"
     },
