@@ -87,6 +87,78 @@ Do these before any `devpod up`, `devpod ssh`, branch or code change.
 
 While working, run `$lease pr <ws> <url>` right after you open each PR.
 
+## Running commands on the host (SSH, not `devpod ssh --`)
+
+Run **lease** commands on the host. Run **git**, **devbox**, **kubectl**, and
+**just** on the sandbox through SSH from the host — not through
+`devpod ssh <ws> -- …` (positional args are unreliable) and not through plain
+`docker exec` (no DevPod git/docker credential helper).
+
+### How DevPod exposes SSH
+
+On `devpod up`, DevPod appends a block to the SSH config file (`--configure-ssh`,
+default **true**). Context option `SSH_CONFIG_PATH` overrides the file; otherwise
+it is `~/.ssh/config`. Each workspace gets a host alias:
+
+`<workspace-id>.devpod` (example: `homelab-sandbox-102.devpod`)
+
+The block is delimited by comments `# DevPod Start <host>` … `# DevPod End <host>`
+and sets `User node`, `ProxyCommand … devpod ssh --stdio … <workspace-id>`, etc.
+OpenSSH connects through that alias; the ProxyCommand starts the DevPod tunnel,
+credentials server (git helper on `localhost:12049`), and docker credential
+helper inside the container.
+
+### Check SSH is ready before connecting
+
+Run on the **host** after `devpod up` (or when SSH fails):
+
+```bash
+ws=<workspace-id>          # e.g. homelab-sandbox-102
+host="${ws}.devpod"
+cfg="${SSH_CONFIG_PATH:-$HOME/.ssh/config}"
+
+devpod status "$ws" | grep -q "Running" || {
+  echo "Workspace not running; run: devpod up $ws --ide none" >&2
+  exit 1
+}
+
+grep -q "# DevPod Start ${host}" "$cfg" || {
+  echo "No DevPod SSH block for $host in $cfg; run: devpod up $ws --ide none --configure-ssh" >&2
+  exit 1
+}
+
+ssh -G "$host" 2>/dev/null | grep -q '^proxycommand ' || {
+  echo "OpenSSH cannot resolve ProxyCommand for $host" >&2
+  exit 1
+}
+```
+
+If the block is missing or stale (DevPod binary path in `ProxyCommand` changed
+after a Nix upgrade), run `devpod up "$ws" --ide none` again to refresh the
+config.
+
+### Run a remote command (preferred)
+
+Use the **`.devpod` host alias** and a single remote shell — GitHub git and
+`gh` inside the sandbox depend on this path:
+
+```bash
+ws=homelab-sandbox-102
+host="${ws}.devpod"
+repo=/workspaces/"$ws"    # git-based DevPod workspaces
+
+ssh "$host" "bash -c 'cd ${repo} && devbox run -- bash -c \"git fetch origin\"'"
+```
+
+- Use `devbox run -- bash -c '…'`, not `bash -lc`, inside the sandbox (see
+  `docs/agents/sandbox-testing.md` in k8s-homelab).
+- For git: **do not** use `docker exec` unless you intentionally inject
+  credentials another way; helper calls to `http://localhost:12049/git-credentials`
+  only work when the tunnel is up via `ssh "$host"`.
+- Avoid `devpod ssh "$ws" -- command` (starts bare `zsh`, often fails with
+  `Error tunneling to container`). `devpod ssh --command '…'` can run the
+  command but often exits non-zero even on success; prefer `ssh "$host" '…'`.
+
 ## Finishing
 
 Release only when every PR of this work is merged or closed. Your own
@@ -117,3 +189,7 @@ next session: do not `devpod delete`, `devpod stop`, reset it or clean it up.
 | "That non-sandbox workspace is free, I'll use that" | Not in the pool. It belongs to the owner. |
 | "This repo's sandboxes are busy, another repo's sandbox is free" | A pool serves only its own repo; `claim` refuses it (exit 2). |
 | "I opened a PR, recording it is optional" | Unrecorded PRs make your lease look `no-prs` to other agents; it is never freed for them. |
+| "`devpod ssh ws -- git fetch` is the documented way" | Use `ssh ws.devpod` after the SSH block check; positional `devpod ssh` breaks the tunnel and git credentials. |
+| "`docker exec` is faster for git" | No credential helper; use `ssh ws.devpod` for GitHub from the sandbox checkout. |
+| "`devpod ssh ws -- git fetch` is the documented way" | Use `ssh ws.devpod` after the SSH block check; positional `devpod ssh` breaks the tunnel and git credentials. |
+| "`docker exec` is faster for git" | No credential helper; use `ssh ws.devpod` for GitHub from the sandbox checkout. |
