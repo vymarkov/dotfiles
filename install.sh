@@ -10,17 +10,6 @@ ln -sfn "$(pwd)/cursor/cli-config.json" "$HOME/.cursor/cli-config.json"
 mkdir -p "$HOME/.claude"
 ln -sfn "$(pwd)/claude/settings.json" "$HOME/.claude/settings.json"
 
-# Agent-agnostic skills authored in this repo (third-party ones come from
-# skills-lock.json via setup_ai_agents.sh). ~/.agents/skills is read by Cursor,
-# OpenCode and Codex; Claude Code reads only ~/.claude/skills.
-for skills_dst in "$HOME/.agents/skills" "$HOME/.claude/skills"; do
-  mkdir -p "$skills_dst"
-  for skill_dir in "$(pwd)"/agent-skills/*/; do
-    [ -d "$skill_dir" ] || continue
-    ln -sfn "${skill_dir%/}" "$skills_dst/$(basename "$skill_dir")"
-  done
-done
-
 # Oh My Zsh. The directory alone is not proof of an install: this script and
 # setup_auto_completions.sh both create it to hold custom/ and completions/,
 # so test for the framework entrypoint instead.
