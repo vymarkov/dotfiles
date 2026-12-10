@@ -4,7 +4,8 @@ set -e
 # Restore third-party skills from skills-lock.json and symlink local
 # agent-skills/* into ~/.agents/skills and ~/.claude/skills (Claude Code
 # reads its own skills dir, not ~/.agents/skills). Cursor, OpenCode and
-# Codex use ~/.agents/skills.
+# Codex use ~/.agents/skills. Finally, symlink engineering-rules.md (the
+# shared global agent instructions) into each agent's global config file.
 
 if ! command -v node >/dev/null 2>&1; then
   echo "Node.js is required to install AI skills (node not found on PATH)" >&2
@@ -38,3 +39,12 @@ for skills_src in "$root/.agents/skills" "$root/agent-skills"; do
     done
   done
 done
+
+# Shared global agent instructions: one source file, symlinked into each
+# agent's global config. Cursor has no file-based global rules (Settings →
+# Rules → User Rules are account-stored), so paste engineering-rules.md there
+# manually; see README.md.
+mkdir -p "$HOME/.claude" "$HOME/.codex" "$HOME/.config/opencode"
+ln -sfn "$root/engineering-rules.md" "$HOME/.claude/CLAUDE.md"
+ln -sfn "$root/engineering-rules.md" "$HOME/.codex/AGENTS.md"
+ln -sfn "$root/engineering-rules.md" "$HOME/.config/opencode/AGENTS.md"
