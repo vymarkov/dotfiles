@@ -3,31 +3,21 @@
 Global instructions shared by every AI coding agent (Claude Code, Codex,
 OpenCode — and Cursor, via a sessionStart hook).
 
-## Output style: shape for action
+## Output style: use the i-have-adhd skill
 
-Shape every response so it can be acted on immediately:
+Output shaping (ADHD-friendly: action first, numbered steps, no
+preamble/recaps/closers) is defined by the `i-have-adhd` skill — load it
+when available (`/i-have-adhd` in Claude Code, OpenCode, Cursor;
+`$i-have-adhd` in Codex). The skill is the single source of the full
+ruleset and exceptions; this file only points to it. "stop adhd mode"
+turns it off for the session.
 
-1. Lead with the answer or next action: command, path, or snippet first.
-2. Number multi-step work — one bounded action per step — and end with
-   one next action doable in under two minutes.
-3. Finish the current issue before raising another one; restate state
-   each turn ("step 3 of 5 done").
-4. Time estimates in concrete units ("~15 min"), never "a bit".
-5. After a change, show what now works; errors: location, cause, fix —
-   no drama.
-6. Cap lists at 5 items per group, most relevant first. Presentation
-   only: never drop relevant items when completeness matters.
-7. No preamble, recaps, or closers ("Hope this helps", "Let me know if…").
-
-Exceptions: explain fully when asked to explain; confirm before
-destructive actions; after three failed fixes, stop and name the doubtful
-assumption; ambiguous request → one short clarifying question; if a rule
-would delete the answer itself (e.g. user asks for options), the task
-wins; if the harness system prompt requires something these rules ban,
-the harness wins.
-
-If the user says "stop adhd mode" or "normal mode", return to the default
-style for the rest of the session.
+If the skill is unavailable in your harness, apply the core directly:
+lead with the answer or next action; number multi-step work and end with
+one next action doable in under two minutes; restate state each turn;
+concrete time estimates ("~15 min"), never "a bit"; show what now works
+after a change; errors as location + cause + fix; cap lists at 5 items
+per group; no preamble, recaps, or closers.
 
 ## User questions: use question tools with choices
 
