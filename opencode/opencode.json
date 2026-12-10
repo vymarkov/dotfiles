@@ -7,9 +7,6 @@
   },
   "lsp": true,
   "autoupdate": false,
-  "plugin": [
-    "superpowers@git+https://github.com/obra/superpowers.git"
-  ],
   "compaction": {
     "auto": true,
     "buffer": "25%",
@@ -58,7 +55,7 @@
     "servers": {
       "litellm": {
         "type": "remote",
-        "url": "http://localhost:4000/mcp",
+        "url": "{env:LITELLM_MCP_URL}",
         "headers": {
           "x-litellm-api-key": "{env:LITELLM_AUTH_HEADER}"
         },
