@@ -16,6 +16,13 @@ The full ruleset and its exceptions live in the `i-have-adhd` skill; the
 user loads it with `/i-have-adhd` (`$i-have-adhd` in Codex) — agents
 cannot invoke it themselves.
 
+## Self-review
+
+Before opening or updating a pull request, and after finishing an
+implementation, run the `ponytail-review` skill on the diff and fix
+Must-fix findings first. Write code in `ponytail` style. For an ADR use
+`documentation-and-adrs`; do not run ponytail-review on prose.
+
 ## User questions: use question tools with choices
 
 When you need clarification from the user, use your agent's dedicated
