@@ -28,8 +28,8 @@ rules=$(dirname "$self")/../engineering-rules.md
 
 case "${1:-plain}" in
   cursor)
-    command -v python3 >/dev/null 2>&1 || exit 0
-    python3 -c 'import json, sys; print(json.dumps({"additional_context": open(sys.argv[1]).read()}))' "$rules" 2>/dev/null || true
+    command -v jq >/dev/null 2>&1 || exit 0
+    jq -Rsc '{additional_context: .}' "$rules" 2>/dev/null || true
     ;;
   *)
     cat "$rules"
