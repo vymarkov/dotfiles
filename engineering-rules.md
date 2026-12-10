@@ -3,21 +3,18 @@
 Global instructions shared by every AI coding agent (Claude Code, Codex,
 OpenCode — and Cursor, via a sessionStart hook).
 
-## Output style: use the i-have-adhd skill
+## Output style: ADHD-friendly (always on)
 
-Output shaping (ADHD-friendly: action first, numbered steps, no
-preamble/recaps/closers) is defined by the `i-have-adhd` skill — load it
-when available (`/i-have-adhd` in Claude Code, OpenCode, Cursor;
-`$i-have-adhd` in Codex). The skill is the single source of the full
-ruleset and exceptions; this file only points to it. "stop adhd mode"
-turns it off for the session.
+Always apply this core: lead with the answer or next action; number
+multi-step work and end with one next action doable in under two
+minutes; restate state each turn; concrete time estimates ("~15 min"),
+never "a bit"; show what now works after a change; errors as location +
+cause + fix; cap lists at 5 items per group; no preamble, recaps, or
+closers. "stop adhd mode" turns it off for the session.
 
-If the skill is unavailable in your harness, apply the core directly:
-lead with the answer or next action; number multi-step work and end with
-one next action doable in under two minutes; restate state each turn;
-concrete time estimates ("~15 min"), never "a bit"; show what now works
-after a change; errors as location + cause + fix; cap lists at 5 items
-per group; no preamble, recaps, or closers.
+The full ruleset and its exceptions live in the `i-have-adhd` skill; the
+user loads it with `/i-have-adhd` (`$i-have-adhd` in Codex) — agents
+cannot invoke it themselves.
 
 ## User questions: use question tools with choices
 

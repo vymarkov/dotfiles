@@ -45,10 +45,15 @@ done
 
 # Shared global agent instructions: one source file, symlinked into each
 # agent's global config.
-mkdir -p "$HOME/.claude" "$HOME/.codex" "$HOME/.config/opencode"
-ln -sfn "$root/engineering-rules.md" "$HOME/.claude/CLAUDE.md"
-ln -sfn "$root/engineering-rules.md" "$HOME/.codex/AGENTS.md"
-ln -sfn "$root/engineering-rules.md" "$HOME/.config/opencode/AGENTS.md"
+# A pre-existing regular file is moved to <name>.bak, never overwritten.
+for rules_dst in "$HOME/.claude/CLAUDE.md" "$HOME/.codex/AGENTS.md" "$HOME/.config/opencode/AGENTS.md"; do
+  mkdir -p "$(dirname "$rules_dst")"
+  if [ -f "$rules_dst" ] && [ ! -L "$rules_dst" ]; then
+    mv "$rules_dst" "$rules_dst.bak"
+    echo "backed up $rules_dst to $rules_dst.bak" >&2
+  fi
+  ln -sfn "$root/engineering-rules.md" "$rules_dst"
+done
 
 # Hooks delivery (variant C — see
 # docs/hook-configuration-for-engineering-rules.md). Cursor has no
@@ -58,8 +63,8 @@ ln -sfn "$root/engineering-rules.md" "$HOME/.config/opencode/AGENTS.md"
 # after compaction without duplicating them at normal startup. Claude
 # Code and OpenCode keep loading the symlinked instruction files above
 # (Claude Code already reloads CLAUDE.md after compaction).
-mkdir -p "$HOME/.claude/hooks" "$HOME/.codex/hooks" "$HOME/.cursor/hooks"
-for hooks_dst in "$HOME/.claude/hooks" "$HOME/.codex/hooks" "$HOME/.cursor/hooks"; do
+mkdir -p "$HOME/.codex/hooks" "$HOME/.cursor/hooks"
+for hooks_dst in "$HOME/.codex/hooks" "$HOME/.cursor/hooks"; do
   ln -sfn "$root/agent-hooks/inject-rules.sh" "$hooks_dst/inject-rules.sh"
 done
 

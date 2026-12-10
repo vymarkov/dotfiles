@@ -37,7 +37,7 @@ if [ -L "$HOME/.config/opencode/AGENTS.md" ]; then
 fi
 
 # Remove hook script symlinks installed by setup_ai_agents.sh.
-for hooks_dst in "$HOME/.claude/hooks" "$HOME/.codex/hooks" "$HOME/.cursor/hooks"; do
+for hooks_dst in "$HOME/.codex/hooks" "$HOME/.cursor/hooks"; do
   if [ -L "$hooks_dst/inject-rules.sh" ]; then
     rm -f "$hooks_dst/inject-rules.sh"
   fi
@@ -48,7 +48,7 @@ done
 # user-customized hooks.json.
 for hooks_file in "$HOME/.cursor/hooks.json" "$HOME/.codex/hooks.json"; do
   if [ -f "$hooks_file" ] && grep -q "inject-rules" "$hooks_file" 2>/dev/null \
-    && [ "$(grep -c '"command"' "$hooks_file")" = "1" ]; then
+    && [ "$(grep -o '"command":' "$hooks_file" | wc -l)" -eq 1 ]; then
     rm -f "$hooks_file"
   fi
 done
