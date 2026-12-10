@@ -5,7 +5,6 @@
   },
   "lsp": true,
   "autoupdate": false,
-  "plugin": ["superpowers@git+https://github.com/obra/superpowers.git"],
   "compaction": {
     "auto": true,
     "buffer": "25%",
@@ -28,7 +27,36 @@
           }
         }
       }
+    },
+    "litellm": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "LiteLLM",
+      "options": {
+        "baseURL": "{env:LITELLM_BASE_URL}",
+        "apiKey": "{env:LITELLM_MASTER_KEY}"
+      },
+      "models": {
+        "free": {
+          "name": "LiteLLM",
+          "limit": {
+            "context": 262144,
+            "output": 32768
+          }
+        }
+      }
     }
   },
-  "model": "opencode/deepseek-v4.1-flash-free"
+  "model": "opencode/deepseek-v4.1-flash-free",
+  "mcp": {
+    "servers": {
+      "litellm": {
+        "type": "remote",
+        "url": "{env:LITELLM_MCP_URL}",
+        "headers": {
+          "x-litellm-api-key": "{env:LITELLM_MASTER_KEY}"
+        },
+        "oauth": false
+      }
+    }
+  }
 }
