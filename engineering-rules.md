@@ -1,7 +1,7 @@
 # Engineering rules
 
 Global instructions shared by every AI coding agent (Claude Code, Codex,
-OpenCode — and Cursor, via its User Rules).
+OpenCode — and Cursor, via a sessionStart hook).
 
 ## User questions: use question tools with choices
 
@@ -10,28 +10,11 @@ question-asking tool. Always provide multiple-choice options:
 
 - **First option**: your recommended answer (selected by default)
 - **Next options**: 2, 3, 4, … as additional choices
-- **Last option**: free-form text for custom input or follow-up questions
-
-After the user responds, continue the conversation or perform additional
-research based on their answer.
-
-Examples:
-
-- Agent asks about preferred approach:
-  ```
-  1. Implement it myself
-  2. Use the existing library
-  3. Ask the user for more details
-  ```
-- Agent asks about confirmation:
-  ```
-  1. Yes, proceed with the changes
-  2. No, wait for more context
-  3. Let me explain my reasoning first
-  ```
-
-Never ask questions in plain text without offering choices when the
-decision affects implementation direction or requires user input.
+- **Last option**: free-form text for custom input or follow-up questions.
+  Most question tools provide this automatically ("Other" / "Type your
+  own answer"), so don't add a fake free-form option if the tool already
+  offers one. If the user's free-form reply is itself a question, research
+  it and continue from there.
 
 ## Pull requests: every mention carries its link
 
