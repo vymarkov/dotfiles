@@ -57,7 +57,7 @@
         "type": "remote",
         "url": "{env:LITELLM_MCP_URL}",
         "headers": {
-          "x-litellm-api-key": "{env:LITELLM_AUTH_HEADER}"
+          "x-litellm-api-key": "{env:LITELLM_MASTER_KEY}"
         },
         "oauth": false
       }
