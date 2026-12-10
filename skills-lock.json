@@ -127,6 +127,12 @@
       "skillPath": "plugins/kubernetes-operations/skills/gitops-workflow/SKILL.md",
       "computedHash": "c07f5f785f491331baeb5c4ea31ff7dba039136220e29e4e3c9a3b6b91fed7b7"
     },
+    "i-have-adhd": {
+      "source": "ayghri/i-have-adhd",
+      "sourceType": "github",
+      "skillPath": "skills/i-have-adhd/SKILL.md",
+      "computedHash": "ed8a5a24b2cdcb2097e582aea04729f82bef426401428f0a0bf5364606ca793d"
+    },
     "ponytail": {
       "source": "DietrichGebert/ponytail",
       "sourceType": "github",
