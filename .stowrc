@@ -6,3 +6,4 @@
 --ignore=.agents
 --ignore=claude
 --ignore=agent-skills
+--ignore=engineering-rules.md

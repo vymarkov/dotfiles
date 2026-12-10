@@ -10,6 +10,15 @@ ln -sfn "$(pwd)/cursor/cli-config.json" "$HOME/.cursor/cli-config.json"
 mkdir -p "$HOME/.claude"
 ln -sfn "$(pwd)/claude/settings.json" "$HOME/.claude/settings.json"
 
+# Shared global agent instructions: one source file, symlinked into each
+# agent's global config. Cursor has no file-based global rules (Settings →
+# Rules → User Rules are account-stored), so paste engineering-rules.md there
+# manually; see README.md.
+mkdir -p "$HOME/.codex" "$HOME/.config/opencode"
+ln -sfn "$(pwd)/engineering-rules.md" "$HOME/.claude/CLAUDE.md"
+ln -sfn "$(pwd)/engineering-rules.md" "$HOME/.codex/AGENTS.md"
+ln -sfn "$(pwd)/engineering-rules.md" "$HOME/.config/opencode/AGENTS.md"
+
 # Oh My Zsh. The directory alone is not proof of an install: this script and
 # setup_auto_completions.sh both create it to hold custom/ and completions/,
 # so test for the framework entrypoint instead.
