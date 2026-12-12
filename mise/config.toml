@@ -6,3 +6,7 @@
 "npm:@openai/codex" = "latest"
 "npm:opencode-ai" = { version = "latest", allow_builds = ["opencode-ai"] }
 "cursor-cli" = "2026.12.04-3564be9"
+# Forgejo/Gitea CLI (`fj`): the cargo backend builds from source, so `rust`
+# is declared too — mise installs it before Cargo tools.
+rust = "stable"
+"cargo:forgejo-cli" = "latest"
