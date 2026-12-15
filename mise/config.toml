@@ -6,3 +6,5 @@
 "npm:@openai/codex" = "latest"
 "npm:opencode-ai" = { version = "latest", allow_builds = ["opencode-ai"] }
 "cursor-cli" = "2026.12.04-3564be9"
+rust = "1.100.1"
+"cargo:forgejo-cli" = "0.7.0"
