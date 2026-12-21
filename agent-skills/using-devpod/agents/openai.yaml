@@ -1,0 +1,3 @@
+interface:
+  display_name: "Using DevPod"
+  short_description: "Claim and release DevPod sandbox workspaces"

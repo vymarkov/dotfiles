@@ -1,5 +1,5 @@
 ---
-name: devpod-lease
+name: using-devpod
 description: Use when starting work on a GitHub issue or PR that needs code changes in any repo, when asked which DevPod workspace is free or who uses one, when opening a PR from a DevPod sandbox, and when finishing, closing out or settling work that holds a DevPod *-sandbox-* workspace.
 ---
 
@@ -29,7 +29,7 @@ the host, never inside a sandbox (`devpod ssh`): the lease file lives on the
 host. It needs `bash`, `jq`, `flock`, `devpod`, and `gh` for `check`.
 
 ```bash
-lease="bash $HOME/.agents/skills/devpod-lease/scripts/devpod-lease.sh"
+lease="bash $HOME/.agents/skills/using-devpod/scripts/devpod-lease.sh"
 $lease status --repo <owner/name>          # the repo's pool: free / leased / orphaned
 $lease claim <ws> --ticket <owner/name#N> --link '<where this session lives>'
 $lease pr <ws> <pr-url>                    # record a PR you opened from this lease
