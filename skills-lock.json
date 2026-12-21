@@ -218,6 +218,12 @@
       "skillPath": "skills/test-driven-development/SKILL.md",
       "computedHash": "2782702b2cf69ace085ed30d067b6f8bfd2d777ad51770fc5bdae9cb5c1b5c04"
     },
+    "using-devpod": {
+      "source": "vymarkov/skills",
+      "sourceType": "github",
+      "skillPath": "skills/engineering/using-devpod/SKILL.md",
+      "computedHash": "6583aa8ee0ae3c24eeb16e7156b5d53a18b0dfef9b17731631f9dfdcfca28b63"
+    },
     "using-git-worktrees": {
       "source": "obra/superpowers",
       "sourceType": "github",
