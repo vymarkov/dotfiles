@@ -25,6 +25,13 @@
             "context": 262144,
             "output": 8192
           }
+        },
+        "qwen/qwen4-35b-a3b": {
+          "name": "Qwen 4 35B-A3B (local)",
+          "limit": {
+            "context": 1048576,
+            "output": 32768
+          }
         }
       }
     },
@@ -32,8 +39,8 @@
       "npm": "@ai-sdk/openai-compatible",
       "name": "LiteLLM",
       "options": {
-        "baseURL": "{env:LITELLM_BASE_URL}",
-        "apiKey": "{env:LITELLM_MASTER_KEY}"
+        "baseURL": "http://127.0.0.1:4000/v1",
+        "apiKey": "{file:~/.local/share/opencode/litellm-master-key}"
       },
       "models": {
         "free": {
@@ -46,14 +53,14 @@
       }
     }
   },
-  "model": "opencode/deepseek-v4.1-flash-free",
+  "model": "lmstudio/qwen/qwen3.6-35b-a3b",
   "mcp": {
     "servers": {
       "litellm": {
         "type": "remote",
-        "url": "{env:LITELLM_MCP_URL}",
+        "url": "http://127.0.0.1:4000/mcp",
         "headers": {
-          "x-litellm-api-key": "{env:LITELLM_MASTER_KEY}"
+          "x-litellm-api-key": "{file:~/.local/share/opencode/litellm-master-key}"
         },
         "oauth": false
       }
