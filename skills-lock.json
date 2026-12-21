@@ -19,6 +19,12 @@
       "skillPath": "commit/SKILL.md",
       "computedHash": "50e8fd29d83070ae349eace4e0e53585ddfd759b1ed91958117ee3ec1d0c5953"
     },
+    "cross-critique": {
+      "source": "warpdotdev/common-skills",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/cross-critique/SKILL.md",
+      "computedHash": "388ebf629c9d2286b06cf26d31af645f5a7ac5dabceebf3d146d6530a2920f71"
+    },
     "diagnosing-superpowers": {
       "source": "obra/superpowers",
       "sourceType": "github",
@@ -204,7 +210,7 @@
       "source": "antonbabenko/terraform-skill",
       "sourceType": "github",
       "skillPath": "skills/terraform-skill/SKILL.md",
-      "computedHash": "6366eb4dae431c0eca0c9714447a6ff9ab7fe658eae1f7e0608b5e4141e64c02"
+      "computedHash": "fed45b5fbf7dd143f8d506f58e8ec7ab3896c6f8cc05ab45bea1a58f3c31e101"
     },
     "test-driven-development": {
       "source": "obra/superpowers",
