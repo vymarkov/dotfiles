@@ -15,8 +15,8 @@
       "npm": "@ai-sdk/openai-compatible",
       "name": "LM Studio (remote)",
       "options": {
-        "baseURL": "{env:LMSTUDIO_API_URL}",
-        "apiKey": "{env:LMSTUDIO_API_KEY}"
+        "baseURL": "{file:~/.local/share/opencode/lmstudio-url}",
+        "apiKey": "{file:~/.local/share/opencode/lmstudio-api-key}"
       },
       "models": {
         "qwen/qwen3.6-35b-a3b": {
